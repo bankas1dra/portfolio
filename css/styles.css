@@ -333,12 +333,13 @@ a, button {
 }
 
 /* ---------- Selected Work: single horizontal row ----------
-   Scrolls natively (trackpad/touch drag) and via the two header arrows
-   (initWorkGrid), which just jump the row to its start/end. Bleeds past
-   the section's 1240px container toward the viewport's right edge (half
-   the gap .section's auto-centering adds outside the container) so the
-   trailing "View all" card isn't flush against the container's edge. */
+   Scrolls natively (trackpad/touch drag) and via the two header arrows.
+   The scrollport bleeds to both viewport edges, while its left padding puts
+   the first card back on the section's content line in the initial state.
+   Once scrolled, cards can therefore travel all the way to the viewport edge
+   instead of being clipped at the section boundary. */
 .work-grid {
+  --work-grid-gutter: calc((100vw - 100%) / 2);
   display: flex;
   flex-wrap: nowrap;
   align-items: flex-end;
@@ -346,17 +347,15 @@ a, button {
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  margin-right: calc(-1 * (100vw - 100%) / 2);
+  margin-right: calc(-1 * var(--work-grid-gutter));
   /* overflow-x:auto forces overflow-y to act as auto too (per spec, an axis
      can't stay "visible" while the other isn't), which would otherwise clip
-     the hover box-shadow at the row's top/bottom/left edges (the first
-     card's shadow has nowhere to bleed into on the left otherwise). Pad the
-     scroll area and cancel the padding with a matching negative margin so
-     the shadow has room without shifting surrounding layout. */
-  padding: 24px 0 90px 48px;
+     the hover box-shadow at the row's top/bottom edges. The left gutter also
+     gives the first card's shadow room in the initial state. */
+  padding: 24px 0 90px var(--work-grid-gutter);
   margin-top: -24px;
   margin-bottom: -90px;
-  margin-left: -48px;
+  margin-left: calc(-1 * var(--work-grid-gutter));
 }
 .work-grid img { -webkit-user-drag: none; user-drag: none; }
 .work-grid::-webkit-scrollbar { display: none; }
