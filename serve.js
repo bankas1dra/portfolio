@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = __dirname;
-const port = 5173;
+const port = Number(process.env.PORT) || 5173;
 
 const mime = {
   '.html': 'text/html',
@@ -16,8 +16,24 @@ const mime = {
 };
 
 http.createServer((req, res) => {
-  let filePath = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-  if (filePath.endsWith(path.sep)) filePath = path.join(filePath, 'index.html');
+  let pathname;
+  try {
+    pathname = decodeURIComponent(req.url.split('?')[0]);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad request');
+    return;
+  }
+
+  let filePath = path.resolve(root, `.${pathname}`);
+  if (filePath !== root && !filePath.startsWith(`${root}${path.sep}`)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Forbidden');
+    return;
+  }
+  if (filePath === root || filePath.endsWith(path.sep)) {
+    filePath = path.join(filePath, 'index.html');
+  }
   fs.readFile(filePath, (err, data) => {
     if (err) {
       res.writeHead(404);
