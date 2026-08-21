@@ -1,27 +1,35 @@
 gsap.registerPlugin(ScrollTrigger);
 
-// Preloader: block the page behind a full-screen cover until every image on
-// it has actually finished loading, then fade the cover out. Only runs on a
-// real page load (this script re-executes on every hard navigation, but the
-// in-app router further down swaps <main> without reloading the script).
+// Preloader: only shown when a page's images genuinely aren't ready yet — a
+// fast load never sees it at all. Built entirely in JS (nothing in the HTML)
+// so "no preloader" is the true default; a short grace period avoids it
+// flashing on screen for loads that would've finished just as fast without it.
 (function preload() {
-  const el = document.getElementById('preloader');
-  if (!el) return;
-  const percentEl = el.querySelector('.preloader__percent');
+  const imgs = Array.from(document.images);
+  const total = imgs.length;
+  let loaded = imgs.filter((img) => img.complete).length;
+  let done = total === 0 || loaded >= total;
+
+  if (done) return;
+
+  const GRACE_MS = 280;
+  const SAFETY_MS = 8000;
+  // Script tag's resolved (absolute) src is the same shape regardless of how
+  // deep the current page sits (root page vs. cases/*), so deriving the logo
+  // path from it works everywhere, including a GitHub Pages subpath.
+  const logoSrc = (document.currentScript || {}).src?.replace(/js\/script\.js(\?.*)?$/, 'assets/icons/logo.svg') || 'assets/icons/logo.svg';
+
+  let el = null;
+  let percentEl = null;
+  let shown = false; // true only once the rAF below has actually painted it in
 
   const finish = () => {
-    el.classList.add('preloader--done');
+    done = true;
+    if (!el || !shown) return; // rAF (or the grace-period check) will bail on its own
+    el.classList.remove('preloader--visible');
     el.addEventListener('transitionend', () => el.remove(), { once: true });
   };
 
-  const imgs = Array.from(document.images);
-  const total = imgs.length;
-  if (total === 0) {
-    finish();
-    return;
-  }
-
-  let loaded = 0;
   const onProgress = () => {
     loaded += 1;
     if (percentEl) percentEl.textContent = `${Math.round((loaded / total) * 100)}%`;
@@ -29,13 +37,34 @@ gsap.registerPlugin(ScrollTrigger);
   };
 
   imgs.forEach((img) => {
-    if (img.complete) { onProgress(); return; }
+    if (img.complete) return;
     img.addEventListener('load', onProgress, { once: true });
     img.addEventListener('error', onProgress, { once: true });
   });
 
+  setTimeout(() => {
+    if (done) return; // finished within the grace period — never show it
+    el = document.createElement('div');
+    el.className = 'preloader';
+    el.innerHTML = `
+      <img class="preloader__logo" src="${logoSrc}" alt="" />
+      <span class="preloader__percent">${Math.round((loaded / total) * 100)}%</span>
+    `;
+    document.body.appendChild(el);
+    percentEl = el.querySelector('.preloader__percent');
+    requestAnimationFrame(() => {
+      // Loading could finish in the gap between creating this element and
+      // this callback's next paint — don't fade something in that would
+      // just need to immediately fade back out (or, worse, get skipped by
+      // finish() because `shown` was still false, leaving it stuck visible).
+      if (done) { el.remove(); return; }
+      shown = true;
+      el.classList.add('preloader--visible');
+    });
+  }, GRACE_MS);
+
   // Don't hold the site hostage if one image stalls (slow network, dead link)
-  setTimeout(finish, 8000);
+  setTimeout(finish, SAFETY_MS);
 })();
 
 const EASE = 'power3.out';
@@ -380,4 +409,50 @@ document.addEventListener('click', (e) => {
 
 window.addEventListener('popstate', () => {
   loadPage(normalizedPath(location.pathname), { push: false });
+});
+
+// ---- Fade-out before every other hard navigation ----
+// The hero-nav tabs above already get a same-document view-transition swap.
+// Everything else — case study links, "View all", the case-nav back button,
+// footer links — is a real page load, which the browser otherwise just cuts
+// to instantly. Fade the outgoing page out first so that cut reads as one
+// continuous motion instead of an abrupt stop.
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function isInternalPageLink(link) {
+  if (!link || link.target === '_blank' || link.hasAttribute('download')) return false;
+  if (link.classList.contains('hero__nav-item')) return false; // handled by the router above
+  const href = link.getAttribute('href');
+  if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return false;
+  let url;
+  try {
+    url = new URL(href, location.href);
+  } catch {
+    return false;
+  }
+  if (url.origin !== location.origin) return false;
+  if (url.pathname === location.pathname && url.hash) return false; // same-page anchor
+  return true;
+}
+
+document.addEventListener('click', (e) => {
+  if (reduceMotion || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest('a[href]');
+  if (!isInternalPageLink(link)) return;
+
+  e.preventDefault();
+  gsap.to(document.body, {
+    opacity: 0,
+    duration: 0.35,
+    ease: EASE,
+    overwrite: 'auto',
+    onComplete: () => { window.location.href = link.href; },
+  });
+});
+
+// A page restored from the back/forward cache keeps whatever inline style
+// was on it at the moment it was left (including a mid-fade opacity: 0) —
+// put it back to visible instead of leaving the page permanently blank.
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) gsap.set(document.body, { opacity: 1 });
 });
