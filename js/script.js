@@ -298,6 +298,12 @@ function initMain() {
   const reveals = mainEl.querySelectorAll('.reveal');
   gsap.set(reveals, { y: 24, opacity: 0 });
   gsap.utils.toArray(reveals).forEach((el, i) => {
+    // .hero has min-height: 100vh, so anything below it starts off-screen on
+    // a fresh load — normally fine, since scrolling to it is what triggers
+    // the reveal. .reveal--immediate opts out of that wait (used for content
+    // that should just be there right away, like the About page's photos)
+    // and animates in on init instead of on scroll.
+    const immediate = el.classList.contains('reveal--immediate');
     const tween = gsap.to(el, {
       opacity: 1,
       y: 0,
@@ -305,7 +311,7 @@ function initMain() {
       ease: EASE,
       delay: (i % 6) * 0.06,
       overwrite: 'auto',
-      scrollTrigger: {
+      scrollTrigger: immediate ? undefined : {
         trigger: el,
         start: 'top 88%',
         once: true,
