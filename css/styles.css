@@ -468,26 +468,45 @@ a, button {
 
 /* ================= Case study pages ================= */
 
+/* Fixed so the back button stays reachable while scrolling a case study.
+   .case-nav itself spans the full viewport width (left/right: 0) with the
+   same max-width/margin auto/padding as the non-fixed layout used, so its
+   horizontal alignment with the rest of the page's content is unaffected —
+   only .case-back paints, so pointer-events are re-enabled on it alone. */
 .case-nav {
+  position: fixed;
+  top: 24px;
+  left: 0;
+  right: 0;
+  z-index: 50;
   max-width: var(--container);
   margin: 0 auto;
-  padding: 32px 20px 0;
+  padding: 0 20px;
+  pointer-events: none;
 }
 .case-back {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  padding: 12px 20px;
+  border-radius: 20px;
+  background: #2c2c2c;
   font-family: var(--font-display);
   font-style: italic;
   font-size: 16px;
-  opacity: 0.6;
+  color: var(--fg);
+  pointer-events: auto;
+  transition: background 0.3s var(--ease);
+}
+.case-back:hover {
+  background: #3a3a3a;
 }
 .case-back img { width: 15px; height: 15px; filter: invert(1); }
 
 .case {
   max-width: var(--container);
   margin: 0 auto;
-  padding: 40px 20px 100px;
+  padding: 100px 20px 100px;
   display: flex;
   flex-direction: column;
   gap: 90px;
