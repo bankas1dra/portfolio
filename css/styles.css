@@ -451,6 +451,48 @@ a, button {
   cursor: var(--cursor-pointer);
 }
 
+/* CV: a footer link with an RU/EN choice instead of a single href. The menu
+   opens upward (it sits in the footer, at the bottom of the page) as a
+   filled chip matching the site's other popover-style surfaces. */
+.cv-picker {
+  position: relative;
+  display: inline-flex;
+}
+.cv-picker__menu {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 14px;
+  background: #2c2c2c;
+  opacity: 0;
+  transform: translate(-50%, 6px);
+  pointer-events: none;
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.cv-picker.is-open .cv-picker__menu {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  pointer-events: auto;
+}
+.cv-picker__option {
+  font-family: var(--font-body) !important;
+  font-style: normal !important;
+  font-weight: 500;
+  font-size: 14px;
+  border-bottom: none !important;
+  padding: 8px 16px !important;
+  border-radius: 10px;
+  color: var(--fg);
+  white-space: nowrap;
+  transition: background 0.2s var(--ease);
+}
+.cv-picker__option:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
 @media (max-width: 480px) {
   .hero { gap: 28px; }
   .hero__nav {

@@ -153,6 +153,39 @@ document.querySelectorAll('.link-copy').forEach((btn) => {
   });
 });
 
+// CV footer link: click opens a small RU/EN menu instead of following a
+// single href; picking a language downloads that PDF (native <a download>,
+// no extra JS needed for the file save itself).
+document.querySelectorAll('.cv-picker').forEach((picker) => {
+  const trigger = picker.querySelector('.cv-picker__trigger');
+  if (!trigger) return;
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const willOpen = !picker.classList.contains('is-open');
+    document.querySelectorAll('.cv-picker.is-open').forEach((p) => {
+      p.classList.remove('is-open');
+      p.querySelector('.cv-picker__trigger')?.setAttribute('aria-expanded', 'false');
+    });
+    if (willOpen) {
+      picker.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+document.addEventListener('click', () => {
+  document.querySelectorAll('.cv-picker.is-open').forEach((p) => {
+    p.classList.remove('is-open');
+    p.querySelector('.cv-picker__trigger')?.setAttribute('aria-expanded', 'false');
+  });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  document.querySelectorAll('.cv-picker.is-open').forEach((p) => {
+    p.classList.remove('is-open');
+    p.querySelector('.cv-picker__trigger')?.setAttribute('aria-expanded', 'false');
+  });
+});
+
 // Selected Work row: the right arrow scrolls until the last card's right
 // edge lines up with the right arrow's own right edge. The left arrow just
 // moves back to the start — plain scroll, no cropping/alignment trick.
