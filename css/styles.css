@@ -1083,6 +1083,7 @@ a, button {
   display: block;
 }
 .project-entry__visual {
+  position: relative;
   aspect-ratio: 1239 / 738;
   border-radius: 20px;
   overflow: hidden;
@@ -1095,7 +1096,44 @@ a, button {
   display: block;
 }
 
+.project-entry__hover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 180ms ease-out;
+}
+
+@media (hover: hover) {
+  .project-entry__visual:hover .project-entry__hover { opacity: 1; }
+}
+
+a:focus-visible .project-entry__hover { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .project-entry__hover { transition: none; }
+}
+
 @media (max-width: 700px) {
   .project-entry__head { flex-direction: column; align-items: flex-start; gap: 12px; }
   .project-entry__stack { gap: 32px; }
+}
+
+.case-compare--spotware,
+.case-compare--spotware .case-compare__after-clip {
+  background: linear-gradient(#000, #3c4359);
+}
+.case-compare--spotware img {
+  inset: 5.63% auto auto 37.81%;
+  width: 22.93%;
+  height: 87.28%;
+  transform: none;
+}
+.case-compare--spotware .case-compare__handle,
+.case-compare--spotware .case-compare__grip {
+  background: #383f52;
+}
+.case-compare--spotware .case-compare__grip span,
+.case-compare--spotware .case-compare__label {
+  color: #fff;
 }
