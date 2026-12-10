@@ -5,7 +5,8 @@ gsap.registerPlugin(ScrollTrigger);
 // so "no preloader" is the true default; a short grace period avoids it
 // flashing on screen for loads that would've finished just as fast without it.
 (function preload() {
-  const imgs = Array.from(document.images);
+  if (document.body.hasAttribute('data-skip-image-preloader')) return;
+  const imgs = Array.from(document.images).filter((img) => img.loading !== 'lazy');
   const total = imgs.length;
   let loaded = imgs.filter((img) => img.complete).length;
   let done = total === 0 || loaded >= total;
